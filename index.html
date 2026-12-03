@@ -409,6 +409,11 @@
       <div class="txt"><b>Agenda de visitas</b><small>Citas agendadas por mes</small></div>
       <i class="fas fa-chevron-right chev"></i>
     </button>
+    <button onclick="imprimirZonaFoco()" class="nav-card" style="border:2px solid #f59e0b">
+      <div class="ico" style="background:#fff7ed;color:#f59e0b"><i class="fas fa-print"></i></div>
+      <div class="txt"><b>Minuta Tula (imprimir)</b><small>Hoja de ruta de la zona en foco</small></div>
+      <i class="fas fa-chevron-right chev"></i>
+    </button>
   </div>
   <div class="home-footer">LLANTERAMA TULANCINGO · LLANTERAMA POZA RICA<br>Sistema interno de prospección</div>
 </section>
@@ -829,8 +834,9 @@ function renderResumen(){
         <div class="fk"><b style="color:#0891b2">${fUbic}</b><span>En mapa</span></div>
       </div>
       <div class="foco-acts">
-        <button class="focoact" onclick="irAFoco('__foco')"><i class="fas fa-list"></i> Ver lista de ${esc(CONFIG.ZONA_FOCO)}</button>
-        <button class="focoact" onclick="switchView('map')"><i class="fas fa-map-location-dot"></i> Abrir mapa</button>
+        <button class="focoact" style="background:#b91c1c" onclick="imprimirZonaFoco()"><i class="fas fa-print"></i> Minuta ${esc(CONFIG.ZONA_FOCO)} (PDF)</button>
+        <button class="focoact" onclick="irAFoco('__foco')"><i class="fas fa-list"></i> Ver lista</button>
+        <button class="focoact" onclick="switchView('map')"><i class="fas fa-map-location-dot"></i> Mapa</button>
         <button class="focoact" onclick="irAFoco('__sinFoco')"><i class="fas fa-user-slash"></i> ${fSinAsig} por repartir</button>
       </div>
     </div>` : '';
@@ -1714,6 +1720,132 @@ function verDiaCal(d){
 /* ==================================================================
    FICHA EN PDF (una página, para imprimir al vendedor)
    ================================================================== */
+/* ==================================================================
+   MINUTA / HOJA DE RUTA de la ZONA EN FOCO (Tula) — imprimible y reproducible
+   ================================================================== */
+function imprimirZonaFoco(){
+  // Todos los prospectos de la zona foco (incluye los nuevos que agregues), orden por negocio
+  const lista=allData.filter(esFoco).sort((a,b)=>getVal(a,'Nombre del negocio').localeCompare(getVal(b,'Nombre del negocio')));
+  if(!lista.length){ toast('No hay prospectos en la zona '+CONFIG.ZONA_FOCO,'error'); return; }
+
+  const hoy=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const nAlto=lista.filter(r=>getPotencial(r)==='Alto').length;
+  const nSin=lista.filter(r=>!vendedorAsignado(r)).length;
+  const nCli=lista.filter(esCliente).length;
+
+  const interesCorto=s=>{ s=(s||'').toLowerCase(); if(s.includes('alto'))return '<b style="color:#16a34a">ALTO</b>'; if(s.includes('medio'))return '<b style="color:#d97706">MEDIO</b>'; if(s.includes('bajo'))return '<b style="color:#dc2626">BAJO</b>'; return '—'; };
+
+  const fichas=lista.map((r,i)=>{
+    const prods=productosDe(r).map(([n])=>n).join(' · ')||'<span class="mut">sin líneas</span>';
+    const tel=telLimpio(r)||getVal(r,'Teléfono')||'—';
+    const asig=vendedorCorto(r);
+    const cod=codigoCliente(r);
+    const pot=getPotencial(r);
+    // BITÁCORA COMPLETA: observación inicial + todas las visitas con comentario (conforme se llenan)
+    let bitHtml='';
+    const obs0=getVal(r,'Observaciones');
+    if(obs0) bitHtml+=`<div class="bl"><b>Alta (${esc(getVal(r,'Impulsor de mercado')||'prospección')}):</b> ${esc(obs0)}</div>`;
+    for(let n=1;n<=5;n++){
+      const c=getVal(r,'VISITA '+n);
+      const f=isoFecha(getVal(r,CONFIG.COL_FECHAS[n-1]));
+      if(c) bitHtml+=`<div class="bl"><b>Visita ${n}${f?' ('+f+')':''}:</b> ${esc(c)}</div>`;
+    }
+    // Próxima cita agendada aún sin comentario
+    let prox='';
+    for(let n=1;n<=5;n++){ const f=isoFecha(getVal(r,CONFIG.COL_FECHAS[n-1])); if(f && !getVal(r,'VISITA '+n)){ prox=f; break; } }
+    const badge = cod?`<span class="tg verde">CLIENTE ${esc(cod)}</span>`:(esStandby(r)?`<span class="tg mor">STANDBY</span>`:`<span class="tg azul">PROSPECTO</span>`);
+    return `<div class="card">
+      <div class="ch">
+        <div class="cn">${i+1}. ${esc(getVal(r,'Nombre del negocio'))||'Prospecto'}</div>
+        ${badge}
+      </div>
+      <table class="dt"><tr>
+        <td><b>Giro:</b> ${esc(getVal(r,'Giro del negocio'))||'—'}</td>
+        <td><b>Encargado:</b> ${esc(getVal(r,'encargado'))||'—'}</td>
+        <td><b>Tel:</b> ${esc(tel)}</td>
+      </tr><tr>
+        <td colspan="2"><b>Dirección:</b> ${esc(getVal(r,'Dirección completa'))||'—'}</td>
+        <td><b>Interés:</b> ${interesCorto(getVal(r,'nivel de interés'))} · <b>Pot:</b> ${pot||'—'}</td>
+      </tr><tr>
+        <td colspan="2"><b>Vende / le interesa:</b> ${prods}</td>
+        <td><b>Vendedor:</b> ${esc(asig)||'<span style="color:#dc2626">SIN ASIGNAR</span>'}</td>
+      </tr></table>
+      ${bitHtml?`<div class="ulti"><div class="ut">Bitácora de seguimiento</div>${bitHtml}</div>`:''}
+      <div class="seg">
+        <span class="sl">Resultado de la siguiente visita${prox?' agendada ('+prox+')':''}:</span>
+        <span class="ln"></span><span class="ln"></span>
+      </div>
+    </div>`;
+  }).join('');
+
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Minuta ${esc(CONFIG.ZONA_FOCO)} - ${new Date().toLocaleDateString('es-MX')}</title>
+  <style>
+    @page{ size:A4; margin:10mm; }
+    *{ box-sizing:border-box; margin:0; padding:0; font-family:Arial,Helvetica,sans-serif; }
+    body{ color:#0f172a; font-size:10.5px; }
+    .top{ display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #001529; padding-bottom:8px; margin-bottom:9px; }
+    .logo{ width:42px; height:42px; border:3px solid #facc15; border-radius:11px; background:#001529; color:#facc15; font-weight:900; font-style:italic; font-size:22px; display:flex; align-items:center; justify-content:center; }
+    .ttl{ text-align:center; flex:1; }
+    .ttl h1{ font-size:17px; color:#001529; text-transform:uppercase; letter-spacing:.5px; }
+    .ttl .sub{ font-size:10px; color:#64748b; font-weight:700; margin-top:2px; }
+    .meta{ text-align:right; font-size:9px; color:#64748b; font-weight:700; }
+    .bar{ display:flex; gap:7px; margin-bottom:10px; }
+    .bar .b{ flex:1; background:#f8fafc; border:1px solid #e5eaf1; border-radius:8px; padding:6px; text-align:center; }
+    .bar .b b{ display:block; font-size:17px; color:#001529; } .bar .b span{ font-size:8px; color:#64748b; font-weight:700; text-transform:uppercase; }
+    .aviso{ background:#fff7ed; border:1.5px solid #f59e0b; border-radius:8px; padding:7px 10px; margin-bottom:10px; font-size:10px; font-weight:700; color:#b45309; }
+    .card{ border:1px solid #cbd5e1; border-radius:9px; padding:8px 10px; margin-bottom:7px; page-break-inside:avoid; }
+    .ch{ display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #facc15; padding-bottom:4px; margin-bottom:5px; }
+    .cn{ font-size:12px; font-weight:900; color:#001529; text-transform:uppercase; }
+    .tg{ font-size:8.5px; font-weight:900; color:#fff; padding:2px 8px; border-radius:20px; }
+    .tg.verde{ background:#16a34a; } .tg.azul{ background:#2563eb; } .tg.mor{ background:#7c3aed; }
+    table.dt{ width:100%; border-collapse:collapse; }
+    table.dt td{ padding:2.5px 4px; font-size:10px; vertical-align:top; border-bottom:1px dotted #eef2f7; }
+    .mut{ color:#94a3b8; font-style:italic; }
+    .ulti{ background:#f1f5f9; border-radius:6px; padding:5px 8px; margin-top:5px; font-size:9.5px; }
+    .ulti .ut{ font-size:8px; font-weight:900; color:#64748b; text-transform:uppercase; letter-spacing:.4px; margin-bottom:3px; }
+    .ulti .bl{ padding:2px 0; border-bottom:1px dotted #d8dee7; }
+    .ulti .bl:last-child{ border:none; }
+    .seg{ margin-top:6px; }
+    .seg .sl{ font-size:9px; font-weight:800; color:#64748b; text-transform:uppercase; }
+    .seg .ln{ display:block; border-bottom:1px solid #94a3b8; height:15px; margin-top:3px; }
+    .foot{ margin-top:10px; padding-top:5px; border-top:1px solid #e5eaf1; display:flex; justify-content:space-between; font-size:8px; color:#94a3b8; }
+    .firmas{ margin-top:14px; border:1.5px solid #001529; border-radius:9px; padding:12px 14px 10px; page-break-inside:avoid; }
+    .firmas .ft{ font-size:10px; font-weight:900; color:#001529; text-transform:uppercase; letter-spacing:.5px; margin-bottom:18px; text-align:center; }
+    .fw{ display:flex; gap:34px; }
+    .fw div{ flex:1; border-top:1.5px solid #334155; padding-top:4px; text-align:center; font-size:9px; font-weight:700; color:#334155; }
+    @media print{ .noprint{ display:none; } }
+    .noprint{ text-align:center; margin:12px 0; }
+    .noprint button{ background:#001529; color:#facc15; border:none; padding:10px 24px; border-radius:8px; font-weight:800; font-size:13px; cursor:pointer; }
+  </style></head><body>
+    <div class="top">
+      <div class="logo">LL</div>
+      <div class="ttl"><h1>Minuta de seguimiento · Zona ${esc(CONFIG.ZONA_FOCO)}</h1><div class="sub">GRUPO LLANTERAMA · Prospección comercial LTH</div></div>
+      <div class="meta">Generada:<br>${hoy}<br>${lista.length} prospecto(s)</div>
+    </div>
+    <div class="bar">
+      <div class="b"><b>${lista.length}</b><span>Prospectos</span></div>
+      <div class="b"><b style="color:#16a34a">${nAlto}</b><span>Potencial alto</span></div>
+      <div class="b"><b style="color:#dc2626">${nSin}</b><span>Sin asignar</span></div>
+      <div class="b"><b style="color:#2563eb">${nCli}</b><span>Ya clientes</span></div>
+    </div>
+    <div class="aviso"><i>◎</i> Próxima ronda de visitas — anota el resultado de cada cliente y captúralo al día siguiente en el CRM.</div>
+    ${fichas}
+    <div class="firmas">
+      <div class="ft">Firmas de conformidad</div>
+      <div class="fw">
+        <div>Vendedor que visita</div>
+        <div>Fecha de la ronda</div>
+        <div>Vo.Bo. Jefatura</div>
+      </div>
+    </div>
+    <div class="foot"><span>Grupo Llanterama · CRM de prospección</span><span>Zona ${esc(CONFIG.ZONA_FOCO)} · ${new Date().toLocaleDateString('es-MX')}</span></div>
+    <div class="noprint"><button onclick="window.print()">🖨️ Imprimir / Guardar PDF</button></div>
+    <script>window.onload=function(){ setTimeout(function(){ window.print(); }, 450); };<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
 function imprimirFicha(rowNum){
   const r=findByRow(rowNum); if(!r) return;
   const V=(n)=>esc(getVal(r,n))||'—';
