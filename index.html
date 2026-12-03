@@ -573,6 +573,9 @@ const CONFIG = {
   ZONA_FOCO: 'Tula',
   FOCO_CENTRO: [20.0055, -99.3431],   // centro de los clientes de Tula
   FOCO_ZOOM: 14,
+  // La minuta solo incluye prospectos de la zona dados de alta DESDE esta fecha
+  // (lo viejo ya no aparece). Formato aaaa,mm-1,dd  -> 1 de diciembre de 2026.
+  FOCO_MINUTA_DESDE: new Date(2026, 11, 1),
 
   // AT: StandBy (prospectos en pausa, se sacan de la lista principal).
   COL_STANDBY: 'STANDBY',
@@ -1727,9 +1730,16 @@ function verDiaCal(d){
    MINUTA / HOJA DE RUTA de la ZONA EN FOCO (Tula) — imprimible y reproducible
    ================================================================== */
 function imprimirZonaFoco(){
-  // Todos los prospectos de la zona foco (incluye los nuevos que agregues), orden por negocio
-  const lista=allData.filter(esFoco).sort((a,b)=>getVal(a,'Nombre del negocio').localeCompare(getVal(b,'Nombre del negocio')));
-  if(!lista.length){ toast('No hay prospectos en la zona '+CONFIG.ZONA_FOCO,'error'); return; }
+  // Solo zona foco Y dados de alta a partir de FOCO_MINUTA_DESDE (lo viejo no entra).
+  // Incluye automáticamente cualquier prospecto nuevo que agregues en esta zona.
+  const desde=CONFIG.FOCO_MINUTA_DESDE;
+  const lista=allData.filter(r=>{
+    if(!esFoco(r)) return false;
+    if(!desde) return true;
+    const f=parseFecha(r);
+    return f && f>=desde;
+  }).sort((a,b)=>getVal(a,'Nombre del negocio').localeCompare(getVal(b,'Nombre del negocio')));
+  if(!lista.length){ toast('No hay prospectos de '+CONFIG.ZONA_FOCO+' desde el '+desde.toLocaleDateString('es-MX'),'error'); return; }
 
   const hoy=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const nAlto=lista.filter(r=>getPotencial(r)==='Alto').length;
@@ -1823,7 +1833,7 @@ function imprimirZonaFoco(){
   </style></head><body>
     <div class="top">
       <div class="logo">LL</div>
-      <div class="ttl"><h1>Minuta de seguimiento · Zona ${esc(CONFIG.ZONA_FOCO)}</h1><div class="sub">GRUPO LLANTERAMA · Prospección comercial LTH</div></div>
+      <div class="ttl"><h1>Minuta de seguimiento · Zona ${esc(CONFIG.ZONA_FOCO)}</h1><div class="sub">GRUPO LLANTERAMA · Prospección comercial LTH${desde?' · Altas desde '+desde.toLocaleDateString('es-MX'):''}</div></div>
       <div class="meta">Generada:<br>${hoy}<br>${lista.length} prospecto(s)</div>
     </div>
     <div class="bar">
