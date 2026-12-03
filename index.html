@@ -1467,7 +1467,10 @@ function dictar(taId, btn){
 let mapSoloFoco = true;   // el mapa arranca enfocado en la zona Tula
 function initMap(){
   map = L.map('map',{zoomControl:false}).setView(CONFIG.FOCO_CENTRO, CONFIG.FOCO_ZOOM);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
+  // Mapa base OpenStreetMap (gratis, sin API key). CARTO ahora exige llave.
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:19, subdomains:'abc', attribution:'© OpenStreetMap'
+  }).addTo(map);
   L.control.zoom({position:'bottomright'}).addTo(map);
   markersLayer = L.layerGroup().addTo(map);
   renderMapa();
