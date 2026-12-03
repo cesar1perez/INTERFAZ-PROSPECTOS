@@ -115,6 +115,11 @@
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .c-negocio .sub b { color:#0f5c8f; font-weight:800; }
   .cli-tag { background:#16a34a; color:#fff; font-size:9px; font-weight:900; padding:1px 6px; border-radius:5px; letter-spacing:.3px; vertical-align:middle; }
+  .foco-tag { background:#f59e0b; color:#fff; font-size:9px; font-weight:900; padding:1px 6px; border-radius:5px; letter-spacing:.3px; vertical-align:middle; }
+  .prow.es-foco { box-shadow:inset 4px 0 0 #f59e0b; }
+  .prow.es-foco.es-cliente { box-shadow:inset 4px 0 0 #16a34a, inset 8px 0 0 #f59e0b; }
+  .fchip.foco.active { background:#f59e0b; border-color:#f59e0b; color:#fff; }
+  .fchip.foco.active b { color:#fff; }
   .sb-tag { background:#7c3aed; color:#fff; font-size:9px; font-weight:900; padding:1px 6px; border-radius:5px; letter-spacing:.3px; vertical-align:middle; }
   .prow.es-cliente { background:#f0fdf4 !important; box-shadow:inset 4px 0 0 #16a34a; }
   .cell { font-size:12.5px; font-weight:700; color:#334155; min-width:0; }
@@ -186,6 +191,14 @@
   .res-row .track { flex:1; height:15px; background:#e2e8f0; border-radius:5px; overflow:hidden; }
   .res-row .fill { height:100%; background:var(--marino); color:#fff; font-size:10px; font-weight:800; display:flex; align-items:center; padding-left:6px; }
   .res-kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:9px; }
+  .foco-kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:9px; }
+  .fk { background:#fff; border-radius:10px; padding:8px 6px; text-align:center; border:1px solid #fde68a; }
+  .fk b { display:block; font-size:19px; font-weight:900; color:var(--marino); line-height:1; }
+  .fk span { font-size:8.5px; font-weight:700; color:#64748b; text-transform:uppercase; display:block; margin-top:3px; }
+  .foco-acts { display:flex; flex-wrap:wrap; gap:6px; }
+  .focoact { flex:1 1 auto; background:var(--marino); color:#fff; border:none; border-radius:9px; padding:9px 10px;
+    font-family:inherit; font-weight:800; font-size:11px; display:flex; align-items:center; justify-content:center; gap:5px; }
+  .focoact:active { transform:scale(.97); }
   .kpi { background:#fff; border-radius:12px; padding:10px 8px; text-align:center; box-shadow:0 2px 8px rgba(0,21,41,.06); border-top:4px solid var(--marino); }
   .kpi b { display:block; font-size:19px; font-weight:900; color:var(--marino); line-height:1; }
   .kpi span { font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase; display:block; margin-top:4px; }
@@ -202,7 +215,14 @@
     font-weight:700; font-size:13px; color:var(--marino); outline:none; }
   .cal-nav { display:flex; align-items:center; justify-content:space-between; padding:12px; background:var(--marino2); }
   .cal-nav button { width:36px; height:36px; border-radius:10px; border:2px solid var(--mostaza); background:transparent; color:var(--mostaza); font-size:14px; }
-  .cal-nav span { color:#fff; font-weight:800; font-size:15px; text-transform:uppercase; letter-spacing:1px; }
+  .cal-nav span { color:#fff; font-weight:800; font-size:15px; text-transform:uppercase; letter-spacing:1px; cursor:pointer; }
+  .cal-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; padding:10px 12px 4px; }
+  .cal-stats .cs { background:#fff; border-radius:10px; padding:8px 4px; text-align:center; box-shadow:0 2px 8px rgba(0,21,41,.06); border-top:4px solid var(--marino); }
+  .cal-stats .cs b { display:block; font-size:20px; font-weight:900; color:var(--marino); line-height:1; }
+  .cal-stats .cs span { font-size:8.5px; font-weight:700; color:#64748b; text-transform:uppercase; }
+  .cal-stats .cs.ok { border-top-color:#16a34a; } .cal-stats .cs.ok b { color:#16a34a; }
+  .cal-stats .cs.warn { border-top-color:#dc2626; } .cal-stats .cs.warn b { color:#dc2626; }
+  .cal-stats .cs.blue { border-top-color:#2563eb; } .cal-stats .cs.blue b { color:#2563eb; }
   .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; padding:10px; }
   .cal-dow { text-align:center; font-size:9.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; padding:4px 0; }
   .cal-day { aspect-ratio:1; border-radius:9px; background:#fff; border:1.5px solid var(--linea); display:flex; flex-direction:column;
@@ -231,8 +251,16 @@
   .cal-cita .meta { font-size:11px; color:#64748b; font-weight:600; margin-top:3px; }
   .cal-vacio { text-align:center; color:#94a3b8; font-weight:700; padding:24px; font-size:12px; }
 
-  /* MAPA: leyenda + acordeón de zonas */
-  .legend { padding:10px 12px; display:flex; flex-wrap:wrap; gap:8px 12px; background:#fff; border-bottom:3px solid var(--mostaza); position:sticky; top:0; z-index:2; }
+  /* MAPA: control de foco + leyenda + acordeón de zonas */
+  .map-ctrl { display:flex; gap:6px; padding:9px 10px; background:var(--marino); position:sticky; top:0; z-index:3; }
+  .mapbtn { flex:1; padding:8px 6px; border-radius:9px; border:2px solid rgba(255,255,255,.25); background:transparent; color:#fff;
+    font-family:inherit; font-weight:800; font-size:11px; display:flex; align-items:center; justify-content:center; gap:5px; }
+  .mapbtn.on { background:var(--mostaza); border-color:var(--mostaza); color:var(--marino); }
+  .maprow { padding:9px 16px; border-bottom:1px solid #eef2f7; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .maprow:active { background:#fffbeb; }
+  .zona-head.zona-foco { background:#fff7ed; color:#b45309; border-left:4px solid #f59e0b; }
+
+  .legend { padding:10px 12px; display:flex; flex-wrap:wrap; gap:8px 12px; background:#fff; border-bottom:3px solid var(--mostaza); position:sticky; top:50px; z-index:2; }
   .legend .chip { display:flex; align-items:center; gap:5px; font-size:10px; font-weight:800; color:#334155; text-transform:uppercase; }
   .legend .dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; }
   .zona-head { width:100%; background:#f1f5f9; color:var(--marino); padding:12px 14px; font-weight:800; font-size:12px; text-transform:uppercase;
@@ -405,6 +433,7 @@
 
   <div class="chip-bar">
     <button class="fchip active" data-asig="__all" onclick="setAsig(this)">Todos</button>
+    <button class="fchip foco" data-asig="__foco" onclick="setAsig(this)"><i class="fas fa-bullseye"></i> Foco Tula <b id="cFoco"></b></button>
     <button class="fchip" data-asig="__cli" onclick="setAsig(this)"><i class="fas fa-star"></i> Clientes <b id="cCli"></b></button>
     <button class="fchip" data-asig="__asig" onclick="setAsig(this)"><i class="fas fa-user-check"></i> Con vendedor</button>
     <button class="fchip warn" data-asig="__sin" onclick="setAsig(this)"><i class="fas fa-user-slash"></i> Sin asignar <b id="cSin"></b></button>
@@ -475,7 +504,7 @@
     </div>
     <div class="cal-nav">
       <button onclick="cambiarMesCal(-1)"><i class="fas fa-chevron-left"></i></button>
-      <span id="calTitulo"></span>
+      <span id="calTitulo" onclick="calHoy()" title="Volver al mes actual"></span>
       <button onclick="cambiarMesCal(1)"><i class="fas fa-chevron-right"></i></button>
     </div>
     <div id="calGrid" class="cal-grid"></div>
@@ -531,6 +560,15 @@ const CONFIG = {
   // Columnas AO–AS: fecha de cita agendada para cada visita (FECHA 1 … FECHA 5).
   COL_FECHAS: ['FECHA 1','FECHA 2','FECHA 3','FECHA 4','FECHA 5'],
 
+  // Columnas de coordenadas exactas (al final de la hoja): Latitud / Longitud.
+  COL_LAT: 'Latitud',
+  COL_LNG: 'Longitud',
+
+  // ZONA EN FOCO: se resalta en todo el CRM y el mapa arranca centrado aquí.
+  ZONA_FOCO: 'Tula',
+  FOCO_CENTRO: [20.0055, -99.3431],   // centro de los clientes de Tula
+  FOCO_ZOOM: 14,
+
   // AT: StandBy (prospectos en pausa, se sacan de la lista principal).
   COL_STANDBY: 'STANDBY',
   // AU: ¿requiere crédito?  AV: monto / capacidad de compra mensual.
@@ -559,11 +597,22 @@ function getVal(row, name){
 }
 
 function parseGPS(s){
-  if(!s || !s.includes(',')) return null;
-  const [a,b] = s.split(',');
-  const lat = parseFloat(a), lng = parseFloat(b);
-  return (isNaN(lat)||isNaN(lng)) ? null : [lat,lng];
+  if(!s) return null;
+  s=String(s);
+  // Extrae el PRIMER par de coordenadas que aparezca en el texto (tolera "Latitud: ... Longitud: ...", URLs con @lat,lng, etc.)
+  const m=s.match(/(-?\d{1,2}\.\d{3,})\s*[, ]\s*(-?\d{2,3}\.\d{3,})/);
+  if(m){ const lat=parseFloat(m[1]), lng=parseFloat(m[2]); if(!isNaN(lat)&&!isNaN(lng)) return [lat,lng]; }
+  return null;
 }
+// COORDENADAS DEFINITIVAS de un prospecto: 1) columnas Latitud/Longitud exactas, 2) texto del campo GPS.
+function coordsDe(row){
+  const la=parseFloat((row[CONFIG.COL_LAT]!=null?String(row[CONFIG.COL_LAT]):'').replace(',','.'));
+  const lo=parseFloat((row[CONFIG.COL_LNG]!=null?String(row[CONFIG.COL_LNG]):'').replace(',','.'));
+  if(!isNaN(la)&&!isNaN(lo)&&Math.abs(la)>1&&Math.abs(lo)>1) return [la,lo];
+  return parseGPS(getVal(row,'Ubicación GPS') || getVal(row,'GPS'));
+}
+// ¿El prospecto pertenece a la zona en foco?
+function esFoco(row){ return getVal(row,'Zona').toLowerCase().includes(String(CONFIG.ZONA_FOCO).toLowerCase()); }
 // Devuelve un enlace de mapa a partir de coordenadas O de un link pegado de Google Maps
 function gpsURL(raw){
   raw=String(raw||'').trim(); if(!raw) return '';
@@ -759,7 +808,34 @@ function renderResumen(){
   const porCredMonto=Object.entries(credPorVend).sort((a,b)=>b[1]-a[1]);
   const nStandby=allData.filter(esStandby).length;
 
-  document.getElementById('resBody').innerHTML=`
+  // === TABLERO DIRECTIVO: ZONA EN FOCO (TULA) ===
+  const foco=allData.filter(esFoco);
+  const fTot=foco.length;
+  const fUbic=foco.filter(r=>coordsDe(r)).length;
+  const fSinAsig=foco.filter(r=>!vendedorAsignado(r)).length;
+  const fCli=foco.filter(esCliente).length;
+  const fAlto=foco.filter(r=>getPotencial(r)==='Alto').length;
+  const fSeg=foco.filter(r=>visitasDe(r)>0).length;
+  const fTasa=fTot?Math.round(fCli/fTot*100):0;
+  const focoBox = fTot ? `
+    <div class="res-block" style="border-left:5px solid #f59e0b;background:#fffbeb">
+      <h4 style="border-color:#f59e0b"><i class="fas fa-bullseye" style="color:#f59e0b"></i> Tablero de la zona en foco — ${esc(CONFIG.ZONA_FOCO)}</h4>
+      <div class="foco-kpis">
+        <div class="fk"><b>${fTot}</b><span>Prospectos</span></div>
+        <div class="fk"><b style="color:#dc2626">${fSinAsig}</b><span>Sin asignar</span></div>
+        <div class="fk"><b style="color:#16a34a">${fCli}</b><span>Clientes (${fTasa}%)</span></div>
+        <div class="fk"><b style="color:#2563eb">${fAlto}</b><span>Pot. alto</span></div>
+        <div class="fk"><b style="color:#7c3aed">${fSeg}</b><span>Con seguim.</span></div>
+        <div class="fk"><b style="color:#0891b2">${fUbic}</b><span>En mapa</span></div>
+      </div>
+      <div class="foco-acts">
+        <button class="focoact" onclick="irAFoco('__foco')"><i class="fas fa-list"></i> Ver lista de ${esc(CONFIG.ZONA_FOCO)}</button>
+        <button class="focoact" onclick="switchView('map')"><i class="fas fa-map-location-dot"></i> Abrir mapa</button>
+        <button class="focoact" onclick="irAFoco('__sinFoco')"><i class="fas fa-user-slash"></i> ${fSinAsig} por repartir</button>
+      </div>
+    </div>` : '';
+
+  document.getElementById('resBody').innerHTML=focoBox+`
     <div class="res-kpis">
       <div class="kpi"><b>${total}</b><span>Prospectos</span></div>
       <div class="kpi" style="border-top-color:#16a34a"><b style="color:#16a34a">${nClientes}</b><span>Clientes (${tasa}%)</span></div>
@@ -954,6 +1030,7 @@ function renderListado(data){
     const asig=vendedorAsignado(row);
     const cliente=esCliente(row);
     const standby=esStandby(row);
+    const foco=esFoco(row);
     const tel=telLimpio(row);
     const f=fechaCorta(row);
     const prods=productosDe(row);
@@ -969,9 +1046,9 @@ function renderListado(data){
          <a class="abtn tel" href="tel:${tel}" onclick="event.stopPropagation()" title="Llamar ${tel}"><i class="fas fa-phone"></i></a>`
       : `<span class="abtn off" title="Sin teléfono"><i class="fas fa-phone-slash"></i></span>`;
 
-    return `<div class="prow${cliente?' es-cliente':''}" onclick="showDetail(${row._row})">
+    return `<div class="prow${cliente?' es-cliente':''}${foco?' es-foco':''}" onclick="showDetail(${row._row})">
       <div class="c-negocio">
-        <div class="nom">${cliente?'<span class="cli-tag">★ CLIENTE</span> ':''}${standby?'<span class="sb-tag">⏸ STANDBY</span> ':''}${esc(getVal(row,'Nombre del negocio'))||'Prospecto'}</div>
+        <div class="nom">${foco?'<span class="foco-tag">◎ TULA</span> ':''}${cliente?'<span class="cli-tag">★ CLIENTE</span> ':''}${standby?'<span class="sb-tag">⏸ STANDBY</span> ':''}${esc(getVal(row,'Nombre del negocio'))||'Prospecto'}</div>
         <div class="sub">Alta: <b>${esc(alta)||'—'}</b></div>
       </div>
       <div class="c-det">
@@ -1025,7 +1102,20 @@ function setAsig(btn){
   document.querySelectorAll('.fchip').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   filtroAsig=btn.dataset.asig;
+  // Al enfocar Tula, mostramos TODO Tula (sin recorte de mes) para el análisis directivo
+  if(filtroAsig==='__foco'){ const m=document.getElementById('fMes'); if(m) m.value='__all'; }
   applyFilters();
+}
+// Desde el tablero directivo: ir al listado con un filtro aplicado
+function irAFoco(modo){
+  if(document.getElementById('resBody').classList.contains('open')) toggleResumen();
+  document.querySelectorAll('.fchip').forEach(b=>b.classList.remove('active'));
+  const chip=document.querySelector('.fchip[data-asig="__foco"]');
+  if(chip) chip.classList.add('active');  // resalta visualmente Foco Tula
+  filtroAsig = (modo==='__sinFoco') ? '__focoSin' : '__foco';
+  const m=document.getElementById('fMes'); if(m) m.value='__all';   // Tula completo, sin recorte de mes
+  applyFilters();
+  window.scrollTo(0,0);
 }
 function limpiarFiltros(){
   document.getElementById('searchInput').value='';
@@ -1067,6 +1157,7 @@ function populateFilters(){
     + asignados.map(v=>`<option value="${esc(v)}">Asignado a ${esc(v)}</option>`).join('');
 
   const c=document.getElementById('cSin'); if(c) c.textContent=sinAsignar?`(${sinAsignar})`:'';
+  const cf=document.getElementById('cFoco'); if(cf){ const n=allData.filter(esFoco).length; cf.textContent=n?`(${n})`:''; }
   const cc=document.getElementById('cCli'); if(cc){ const n=allData.filter(esCliente).length; cc.textContent=n?`(${n})`:''; }
   const cr=document.getElementById('cCred'); if(cr){ const n=allData.filter(reqCredito).length; cr.textContent=n?`(${n})`:''; }
   const cs=document.getElementById('cSb'); if(cs){ const n=allData.filter(esStandby).length; cs.textContent=n?`(${n})`:''; }
@@ -1106,6 +1197,8 @@ function applyFilters(){
     if(filtroAsig==='__noseg' && visitasDe(r)>0)   return false;
     if(filtroAsig==='__cred'  && !reqCredito(r)) return false;
     if(filtroAsig==='__cli'   && !esCliente(r)) return false;
+    if(filtroAsig==='__foco'  && !esFoco(r)) return false;
+    if(filtroAsig==='__focoSin' && (!esFoco(r) || vendedorAsignado(r))) return false;
     if(fv.startsWith('v:') && alta!==fv.slice(2)) return false;
     if(fz!=='__all' && getVal(r,'Zona')!==fz) return false;
     if(fp!=='__all' && !esSi(getVal(r, PROD_COL[fp]))) return false;
@@ -1365,8 +1458,9 @@ function dictar(taId, btn){
 /* ==================================================================
    MAPA
    ================================================================== */
+let mapSoloFoco = true;   // el mapa arranca enfocado en la zona Tula
 function initMap(){
-  map = L.map('map',{zoomControl:false}).setView([20.10,-98.75],10);
+  map = L.map('map',{zoomControl:false}).setView(CONFIG.FOCO_CENTRO, CONFIG.FOCO_ZOOM);
   L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);
   L.control.zoom({position:'bottomright'}).addTo(map);
   markersLayer = L.layerGroup().addTo(map);
@@ -1377,39 +1471,85 @@ function renderMapa(){
   const sb=document.getElementById('mapListContainer');
   const vendedores=Object.keys(vendorColors);
 
-  let html = `<div class="legend">${
-    vendedores.map(v=>`<span class="chip"><span class="dot" style="background:${vendorColors[v]}"></span>${esc(v)}</span>`).join('')
-    || '<span class="chip">Sin vendedores</span>'
-  }</div>`;
+  // Universo según el interruptor Foco / Todas
+  const universo = mapSoloFoco ? allData.filter(esFoco) : allData;
+  const focoPts=[];      // puntos con coordenada EXACTA (definen el encuadre)
+  const focoAny=[];      // cualquier coordenada de la zona foco (respaldo)
 
-  const zonas=[...new Set(allData.map(r=>getVal(r,'Zona')).filter(Boolean))];
+  // Barra de control + leyenda
+  const nFoco=allData.filter(esFoco).length;
+  let html = `<div class="map-ctrl">
+      <button class="mapbtn ${mapSoloFoco?'on':''}" onclick="setMapFoco(true)"><i class="fas fa-bullseye"></i> Solo ${esc(CONFIG.ZONA_FOCO)} (${nFoco})</button>
+      <button class="mapbtn ${mapSoloFoco?'':'on'}" onclick="setMapFoco(false)"><i class="fas fa-layer-group"></i> Todas</button>
+    </div>
+    <div class="legend">${
+      vendedores.map(v=>`<span class="chip"><span class="dot" style="background:${vendorColors[v]}"></span>${esc(v)}</span>`).join('')
+      || '<span class="chip">Sin vendedores</span>'
+    }</div>`;
+
+  // Zonas: la de foco primero y abierta
+  let zonas=[...new Set(universo.map(r=>getVal(r,'Zona')).filter(Boolean))];
+  zonas.sort((a,b)=>{
+    const fa=a.toLowerCase().includes(CONFIG.ZONA_FOCO.toLowerCase())?0:1;
+    const fb=b.toLowerCase().includes(CONFIG.ZONA_FOCO.toLowerCase())?0:1;
+    return fa-fb || a.localeCompare(b);
+  });
+
   zonas.forEach((z,zi)=>{
-    const pros=allData.filter(r=>getVal(r,'Zona')===z);
+    const pros=universo.filter(r=>getVal(r,'Zona')===z);
     const zid='zona'+zi;
-    html += `<button class="zona-head" onclick="toggleZona('${zid}')">
-      <span><i class="fas fa-chevron-right mr-2" id="chev_${zid}" style="font-size:10px"></i>${esc(z)}</span>
+    const foco = z.toLowerCase().includes(CONFIG.ZONA_FOCO.toLowerCase());
+    const conMapa=pros.filter(r=>coordsDe(r)).length;
+    html += `<button class="zona-head ${foco?'zona-foco':''}" onclick="toggleZona('${zid}')">
+      <span><i class="fas fa-chevron-${foco?'down':'right'} mr-2" id="chev_${zid}" style="font-size:10px"></i>${foco?'<i class=\"fas fa-star\" style=\"color:#f59e0b;margin-right:4px\"></i>':''}${esc(z)}
+        <small style="color:#94a3b8;font-weight:600">· ${conMapa}/${pros.length} ubic.</small></span>
       <span class="bg-marino text-white px-2 rounded-full text-[11px] font-black">${pros.length}</span></button>
-      <div id="${zid}" class="zona-body">`;
+      <div id="${zid}" class="zona-body ${foco?'open':''}">`;
 
     pros.forEach(row=>{
-      const gpsRaw=getVal(row,'GPS'); const coords=parseGPS(gpsRaw);
+      const coords=coordsDe(row);
       const nombre=getVal(row,'Nombre del negocio'); const vend=getVal(row,'Impulsor de mercado'); const col=vendedorColor(vend);
+      const esCli=esCliente(row);
+      // ¿tiene coordenadas EXACTAS (col Latitud/Longitud)? esas definen el encuadre del foco
+      const laE=parseFloat(String(row[CONFIG.COL_LAT]||'').replace(',','.'));
+      const loE=parseFloat(String(row[CONFIG.COL_LNG]||'').replace(',','.'));
+      const exacta = !isNaN(laE)&&!isNaN(loE)&&Math.abs(laE)>1&&Math.abs(loE)>1;
       if(coords){
-        const m=L.circleMarker(coords,{radius:10,fillColor:col,color:'#fff',weight:2,fillOpacity:1}).addTo(markersLayer);
+        if(foco){ focoAny.push(coords); if(exacta) focoPts.push(coords); }
+        const r = foco?12:9;
+        const m=L.circleMarker(coords,{radius:r,fillColor:col,color:foco?'#f59e0b':'#fff',weight:foco?3:2,fillOpacity:1}).addTo(markersLayer);
         m.bindPopup(`<div class="p-1">
-          <div class="popup-title">${esc(nombre)}</div>
-          <div class="popup-sub">${esc(vend||'S/A')} · ${getPotencial(row)||'S/P'}</div>
+          <div class="popup-title">${esCli?'★ ':''}${esc(nombre)}</div>
+          <div class="popup-sub">${esc(vendedorCorto(row)||vend||'S/A')} · ${esc(getVal(row,'Zona'))} · ${getPotencial(row)||'S/P'}</div>
           <button onclick="showDetail(${row._row})" class="btn-gmaps" style="padding:7px;margin-bottom:5px"><i class="fas fa-folder-open"></i> Abrir ficha</button>
-          <button onclick="window.open('https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gpsRaw)}','_blank')" class="btn-gmaps" style="padding:7px;background:#16a34a"><i class="fas fa-location-arrow"></i> Ir ahora</button>
+          <button onclick="window.open('${gpsURL(coords[0]+','+coords[1])}','_blank')" class="btn-gmaps" style="padding:7px;background:#16a34a"><i class="fas fa-location-arrow"></i> Ir ahora</button>
         </div>`);
       }
-      html += `<div class="p-3 px-5 border-b flex justify-between items-center gap-2" onclick="focusOnMap('${esc(gpsRaw)}', ${row._row})">
-        <span class="text-[11px] font-black uppercase text-slate-600 truncate">${esc(nombre)}</span>
+      html += `<div class="maprow" onclick="focusRow(${row._row})">
+        <span class="text-[11px] font-black uppercase text-slate-600 truncate">${esCli?'★ ':''}${esc(nombre)}${coords?'':' <i class=\"fas fa-location-slash\" style=\"color:#cbd5e1\"></i>'}</span>
         <span class="w-3 h-3 rounded-full flex-shrink-0" style="background:${col}"></span></div>`;
     });
     html += `</div>`;
   });
   sb.innerHTML = html;
+
+  // Encaja la vista en los puntos de foco (o deja el centro configurado)
+  setTimeout(()=>{
+    map.invalidateSize();
+    if(mapSoloFoco){
+      const pts = focoPts.length ? focoPts : focoAny;
+      if(pts.length>1) map.fitBounds(pts, {padding:[40,40], maxZoom:15});
+      else if(pts.length===1) map.setView(pts[0], 15);
+      else map.setView(CONFIG.FOCO_CENTRO, CONFIG.FOCO_ZOOM);
+    }
+  }, 120);
+}
+function setMapFoco(v){ mapSoloFoco=v; renderMapa(); }
+function focusRow(rowNum){
+  const r=findByRow(rowNum); if(!r) return;
+  const c=coordsDe(r);
+  if(c){ map.flyTo(c,16); if(window.innerWidth<=768) toggleMapList(); }
+  else { showDetail(rowNum); }
 }
 function toggleZona(id){
   const body=document.getElementById(id); const chev=document.getElementById('chev_'+id);
@@ -1458,6 +1598,7 @@ function citasDelRango(){
   return out;
 }
 
+function calHoy(){ const h=new Date(); calMes=h.getMonth(); calAnio=h.getFullYear(); renderCalendario(); }
 function cambiarMesCal(d){
   calMes+=d;
   if(calMes<0){ calMes=11; calAnio--; }
@@ -1473,10 +1614,21 @@ function poblarCalVendedor(){
     + vends.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
   sel.dataset.listo='1';
 }
+let _calAutoSalto=false;
 function renderCalendario(){
   poblarCalVendedor();
-  document.getElementById('calTitulo').textContent = `${ORDEN_MESES[calMes]} ${calAnio}`;
   const citas=citasDelRango();
+  // Primera apertura: si el mes actual no tiene citas pero sí hay en otros, salta al más reciente con agenda
+  if(!_calAutoSalto){
+    _calAutoSalto=true;
+    const hayEsteMes=citas.some(c=>{const[a,m]=c.fecha.split('-').map(Number);return a===calAnio&&m===calMes+1;});
+    if(!hayEsteMes && citas.length){
+      const claves=[...new Set(citas.map(c=>c.fecha.slice(0,7)))].sort();
+      const ult=claves[claves.length-1].split('-');
+      calAnio=parseInt(ult[0],10); calMes=parseInt(ult[1],10)-1;
+    }
+  }
+  document.getElementById('calTitulo').textContent = `${ORDEN_MESES[calMes]} ${calAnio}`;
   const porDia={};
   citas.forEach(c=>{
     const [a,m]=c.fecha.split('-').map(n=>parseInt(n,10));
@@ -1521,9 +1673,22 @@ function renderCalendario(){
     <span><i style="background:#dbeafe;border:1px solid #bfdbfe"></i>Próximas</span>
     <span><i style="background:#001529"></i>Hoy</span>`;
 
-  const totalMes=Object.values(porDia).reduce((s,a)=>s+a.length,0);
+  // Métricas del mes (semáforo): agendadas, atendidas, vencidas sin atender
+  const todasCitas=Object.values(porDia).flat();
+  const totalMes=todasCitas.length;
+  const hoyRef=new Date(); hoyRef.setHours(0,0,0,0);
+  const atendidas=todasCitas.filter(c=>c.atendida).length;
+  const vencidas=todasCitas.filter(c=>!c.atendida && new Date(calAnio,calMes,parseInt(c.fecha.split('-')[2],10))<hoyRef).length;
+  const proximas=todasCitas.filter(c=>!c.atendida && new Date(calAnio,calMes,parseInt(c.fecha.split('-')[2],10))>=hoyRef).length;
+
   document.getElementById('calDetalle').innerHTML = totalMes
-    ? `<p class="pcount">📅 ${totalMes} cita(s) agendada(s) este mes · toca un día resaltado</p>`
+    ? `<div class="cal-stats">
+         <div class="cs"><b>${totalMes}</b><span>Agendadas</span></div>
+         <div class="cs ok"><b>${atendidas}</b><span>Atendidas</span></div>
+         <div class="cs warn"><b>${vencidas}</b><span>Vencidas</span></div>
+         <div class="cs blue"><b>${proximas}</b><span>Próximas</span></div>
+       </div>
+       <p class="pcount">Toca un día resaltado para ver sus citas.</p>`
     : `<div class="cal-vacio">Sin citas agendadas en ${ORDEN_MESES[calMes]}.<br>Se fijan desde la ficha de cada prospecto, bajo cada visita.</div>`;
   window._calPorDia=porDia;
 }
